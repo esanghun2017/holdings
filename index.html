@@ -149,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.13</div>
+  <div class="foot">Holdings 2027 · v4.14</div>
 </div>
 </div>
 
@@ -364,7 +364,8 @@ function treemapHTML(g,summary){
   let n=0; const outside=[];
   const rnd=seed=>()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
   let lay=null,bestScore=-1e9;
-  for(let sd=1;sd<=60;sd++){const r=rnd(sd*7919),arr=items.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  const TM_SEED=1; /* layout picked by Howard (candidate 1); set to 0 to auto-pick from 60 */
+  for(let sd=TM_SEED||1;sd<=(TM_SEED||60);sd++){const r=rnd(sd*7919),arr=items.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
     const L=tmBinary(arr,0,0,W,H);let sc=0;
     L.forEach(t=>{const ar=Math.max(t.w/t.h,t.h/t.w);sc-=Math.max(0,ar-2.2)*3;const f=tmLayout(t.d.n,t.d.v.toFixed(1)+"%",pc(t.d.r,1),t.w,t.h);sc+=f?(f.o.l[0][1]>=11?10:6):0});
     const big=items[0],tb=L.find(t=>t.d===big);if(tb&&tb.x<1&&tb.y<1)sc-=4;
