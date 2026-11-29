@@ -149,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.9</div>
+  <div class="foot">Holdings 2027 · v4.10</div>
 </div>
 </div>
 
@@ -351,7 +351,7 @@ function tmLayout(name,pct,ret,w,h){
   ].filter(Boolean);
   for(const o of opts){const pad=o.l[0][1]>=13?10:o.l[0][1]>=11?6:5;if(Math.max(...o.l.map(x=>tw(x[0],x[1],x[2])))+pad*2<=w-4&&o.lh.reduce((a,b)=>a+b,0)+pad<=h-4)return {o,pad}}
   return null}
-function treemapHTML(g){
+function treemapHTML(g,summary){
   const W=Math.max(260,Math.min(window.innerWidth||390,500)-56), H=Math.round(W*0.76), gp=2;
   const items=g.map(o=>({k:o.k,n:SEC_SHORT[o.k]||o.k,v:o.m/T*100,r:o.r})).filter(x=>x.v>0);
   let n=0; const outside=[];
@@ -363,7 +363,7 @@ function treemapHTML(g){
     return t}).join("");
   const sw=c=>`<i style="width:16px;height:8px;border-radius:2px;background:${c}"></i>`;
   return `<div class="group pad" style="padding:12px">
-    <div class="desc" style="margin:0 2px 10px">Box size = share of the portfolio. Color = return (darker = bigger gain or loss).</div>
+    <div class="desc" style="margin:0 2px 4px;color:var(--label);font-size:14px">${summary||""}</div><div class="desc" style="margin:0 2px 10px">Box size = share of the portfolio. Color = return (darker = bigger gain or loss).</div>
     <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:inherit">${tiles}</svg>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--label2);margin-top:8px"><span>Loss</span><span style="display:flex;gap:2px">${[...TM_DN].reverse().map(sw).join("")}<i style="width:6px"></i>${TM_UP.map(sw).join("")}</span><span>Gain</span></div>
     ${outside.length?`<div style="margin-top:8px">${outside.map(([k,d])=>`<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 2px;border-top:.5px solid var(--sep)"><span style="display:flex;align-items:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;font-size:11px;font-weight:700;margin-right:8px;background:${tmCol(d.r)};color:${tmInk(d.r)}">${k}</span>${esc(d.k)}</span><span><span class="${cl(d.r)}" style="font-size:12px;margin-right:10px">${pc(d.r)}</span><b class="sb">${d.v.toFixed(2)}%</b></span></div>`).join("")}</div>`:""}
@@ -373,15 +373,8 @@ let tmRW=window.innerWidth;
 window.addEventListener("resize",()=>{if(Math.abs(window.innerWidth-tmRW)>20&&DATA.length){tmRW=window.innerWidth;try{renderSectors()}catch(e){}}});
 
 function renderSectors(){
-  const g=group("sec"), max=g[0].m, best=[...g].sort((a,b)=>b.r-a.r)[0], worst=[...g].sort((a,b)=>a.r-b.r)[0];
-  $("v-sec").innerHTML=treemapHTML(g)+`<div class="group">
-    <div class="desc cell-desc">${g.length} sectors. ${esc(g[0].k)} is the largest at ${(g[0].m/T*100).toFixed(2)}%. Best: ${esc(best.k)} (${pc(best.r)}); worst: ${esc(worst.k)} (${pc(worst.r)}).</div>
-  ${g.map(o=>`<div class="cell" style="display:block">
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><span>${esc(o.k)}</span><span class="sb">${(o.m/T*100).toFixed(2)}%</span></div>
-    <div class="track"><i style="width:${o.m/max*100}%"></i></div>
-    <div style="display:flex;justify-content:space-between;margin-top:6px" class="t3"><span>${o.list.sort((a,b)=>b.m-a.m).map(x=>esc(x.t)).join(" · ")}</span><span class="${cl(o.r)}">${pc(o.r)}</span></div>
-  </div>`).join("")}</div>
-  <div class="foot-note">Bars are scaled to the largest sector.</div>`;
+  const g=group("sec"), best=[...g].sort((a,b)=>b.r-a.r)[0], worst=[...g].sort((a,b)=>a.r-b.r)[0];
+  $("v-sec").innerHTML=treemapHTML(g,`${g.length} sectors. ${esc(g[0].k)} is the largest at ${(g[0].m/T*100).toFixed(2)}%. Best: ${esc(best.k)} (${pc(best.r)}); worst: ${esc(worst.k)} (${pc(worst.r)}).`);
 }
 
 /* Upcoming dividends — public per-share rates & usual pay dates (no personal numbers).
