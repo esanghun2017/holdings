@@ -135,8 +135,10 @@ nav button.on svg{stroke-width:2}
     <div class="t2" style="margin:0 0 4px">Paste the Apps Script link and your access key. They stay on this phone only.</div>
     <label for="in-url">Apps Script link</label>
     <input id="in-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn plain" id="cp-url" type="button" style="margin-top:4px;padding:8px">Copy link</button>
     <label for="in-key">Access key</label>
     <input id="in-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div style="display:flex;gap:8px"><button class="btn plain" id="sh-key" type="button" style="margin-top:4px;padding:8px">Show key</button><button class="btn plain" id="cp-key" type="button" style="margin-top:4px;padding:8px">Copy key</button></div>
     <button class="btn" id="save">Connect</button>
     <button class="btn plain" id="cancel" style="display:none">Cancel</button>
     <div class="err" id="setup-err"></div>
@@ -147,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.6</div>
+  <div class="foot">Holdings 2027 · v4.7</div>
 </div>
 </div>
 
@@ -484,6 +486,13 @@ function openSetup(canCancel){
   $("asof").textContent="";
   show("setup");
 }
+$("sh-key").onclick=()=>{const k=$("in-key"),s=k.type=="password";k.type=s?"text":"password";$("sh-key").textContent=s?"Hide key":"Show key"};
+function copyField(id,btn,label){const el=$(id),v=el.value.trim();if(!v)return;
+  const done=()=>{$(btn).textContent="Copied ✓";setTimeout(()=>{$(btn).textContent=label},1500)};
+  const old=()=>{const t=el.type;el.type="text";el.select();el.setSelectionRange(0,v.length);try{document.execCommand("copy");done()}catch(e){}el.type=t;el.blur()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,old);else old()}
+$("cp-url").onclick=()=>copyField("in-url","cp-url","Copy link");
+$("cp-key").onclick=()=>copyField("in-key","cp-key","Copy key");
 $("gear").onclick=()=>openSetup(!!DATA.length);
 $("cancel").onclick=()=>{$("asof").textContent=ASOF;show("sum")};
 $("save").onclick=async()=>{
