@@ -149,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.10</div>
+  <div class="foot">Holdings 2027 · v4.11</div>
 </div>
 </div>
 
@@ -352,7 +352,7 @@ function tmLayout(name,pct,ret,w,h){
   for(const o of opts){const pad=o.l[0][1]>=13?10:o.l[0][1]>=11?6:5;if(Math.max(...o.l.map(x=>tw(x[0],x[1],x[2])))+pad*2<=w-4&&o.lh.reduce((a,b)=>a+b,0)+pad<=h-4)return {o,pad}}
   return null}
 function treemapHTML(g,summary){
-  const W=Math.max(260,Math.min(window.innerWidth||390,500)-56), H=Math.round(W*0.76), gp=2;
+  const W=Math.max(260,Math.min(window.innerWidth||390,500)-56), H=Math.round(W*0.91), gp=2;
   const items=g.map(o=>({k:o.k,n:SEC_SHORT[o.k]||o.k,v:o.m/T*100,r:o.r})).filter(x=>x.v>0);
   let n=0; const outside=[];
   const tiles=squarify(items,0,0,W,H).map(({d,x,y,w,h})=>{
