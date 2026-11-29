@@ -149,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.11</div>
+  <div class="foot">Holdings 2027 · v4.12</div>
 </div>
 </div>
 
@@ -351,11 +351,18 @@ function tmLayout(name,pct,ret,w,h){
   ].filter(Boolean);
   for(const o of opts){const pad=o.l[0][1]>=13?10:o.l[0][1]>=11?6:5;if(Math.max(...o.l.map(x=>tw(x[0],x[1],x[2])))+pad*2<=w-4&&o.lh.reduce((a,b)=>a+b,0)+pad<=h-4)return {o,pad}}
   return null}
+function tmBinary(items,x,y,w,h){
+  if(items.length==1)return [{d:items[0],x,y,w,h}];
+  const tot=sum(items,d=>d.v);let acc=0,k=0,best=1e9;
+  for(let i=1;i<items.length;i++){acc+=items[i-1].v;const diff=Math.abs(acc-tot/2);if(diff<best){best=diff;k=i}}
+  const A=items.slice(0,k),B=items.slice(k),fa=sum(A,d=>d.v)/tot;
+  return w>=h?tmBinary(A,x,y,w*fa,h).concat(tmBinary(B,x+w*fa,y,w*(1-fa),h)):tmBinary(A,x,y,w,h*fa).concat(tmBinary(B,x,y+h*fa,w,h*(1-fa)));
+}
 function treemapHTML(g,summary){
   const W=Math.max(260,Math.min(window.innerWidth||390,500)-56), H=Math.round(W*0.91), gp=2;
   const items=g.map(o=>({k:o.k,n:SEC_SHORT[o.k]||o.k,v:o.m/T*100,r:o.r})).filter(x=>x.v>0);
   let n=0; const outside=[];
-  const tiles=squarify(items,0,0,W,H).map(({d,x,y,w,h})=>{
+  const tiles=tmBinary(items,0,0,W,H).map(({d,x,y,w,h})=>{
     let t=`<rect x="${x+gp}" y="${y+gp}" width="${Math.max(0,w-2*gp)}" height="${Math.max(0,h-2*gp)}" rx="7" fill="${tmCol(d.r)}"/>`;
     const L=tmLayout(d.n,d.v.toFixed(1)+"%",pc(d.r,1),w,h);
     if(L){let yy=y+L.pad/2+2;L.o.l.forEach((l,i)=>{yy+=L.o.lh[i];t+=`<text x="${x+L.pad}" y="${yy-3}" style="font-size:${l[1]}px;font-weight:${l[2]?700:400};fill:${tmInk(d.r)}">${esc(l[0])}</text>`})}
