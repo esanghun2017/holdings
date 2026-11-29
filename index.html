@@ -149,7 +149,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.8</div>
+  <div class="foot">Holdings 2027 · v4.9</div>
 </div>
 </div>
 
@@ -326,9 +326,55 @@ function renderAccounts(){
   </div>`}).join("")+allocHTML();
 }
 
+/* Sector treemap — box size = weight, color = return. Labels shrink / wrap to fit; tiles too small get a number listed below. */
+const SEC_SHORT={"Information Technology":"Info Tech","Consumer Discretionary":"Cons. Disc.","Communication Services":"Comm. Services","Consumer Staples":"Cons. Staples"};
+const TM_UP=["#e1f5ee","#9fe1cb","#5dcaa5","#1d9e75","#0f6e56"],TM_DN=["#fcebeb","#f7c1c1","#f09595","#e24b4a","#a32d2d"];
+const tmCol=v=>{const a=Math.min(4,Math.floor(Math.abs(v)/4.5));return v>=0?TM_UP[a]:TM_DN[a]};
+const tmInk=v=>Math.abs(v)>=9?"#fff":(v>=0?"#085041":"#791f1f");
+function squarify(items,x,y,w,h){const out=[];let rest=items.slice(),X=x,Y=y,W=w,H=h;const sc=w*h/sum(items,d=>d.v);
+  const worst=(row,len)=>{const s=sum(row,d=>d.v*sc);let m=0;row.forEach(d=>{const a=d.v*sc;m=Math.max(m,len*len*a/(s*s),s*s/(len*len*a))});return m};
+  while(rest.length){const len=Math.min(W,H);let row=[rest[0]],i=1;while(i<rest.length&&worst(row.concat([rest[i]]),len)<=worst(row,len)){row.push(rest[i]);i++}
+    const s=sum(row,d=>d.v*sc);if(W>=H){const cw=s/H;let yy=Y;row.forEach(d=>{const hh=d.v*sc/cw;out.push({d,x:X,y:yy,w:cw,h:hh});yy+=hh});X+=cw;W-=cw}else{const rh=s/W;let xx=X;row.forEach(d=>{const ww=d.v*sc/rh;out.push({d,x:xx,y:Y,w:ww,h:rh});xx+=ww});Y+=rh;H-=rh}rest=rest.slice(i)}
+  return out}
+const tmCtx=document.createElement("canvas").getContext("2d");
+const tw=(s,fs,b)=>{tmCtx.font=`${b?700:400} ${fs}px "Roboto Serif",Georgia,serif`;return tmCtx.measureText(s).width*1.08+2};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(DATA.length){try{renderSectors()}catch(e){}}});
+function tmLayout(name,pct,ret,w,h){
+  const wd=name.split(" ");
+  const opts=[
+    {l:[[name,13,1],[pct,18,1],[ret,11,0]],lh:[22,21,16]},
+    {l:[[name,11,1],[pct,14,1],[ret,10,0]],lh:[17,17,13]},
+    wd.length>1?{l:[[wd[0],11,1],[wd.slice(1).join(" "),11,1],[pct,13,1],[ret,10,0]],lh:[16,13,16,13]}:null,
+    wd.length>1?{l:[[wd[0],9,1],[wd.slice(1).join(" "),9,1],[pct,10,1],[ret,9,0]],lh:[13,11,12,11]}:null,
+    {l:[[name,9,1],[pct,10,1],[ret,9,0]],lh:[13,12,11]},
+    {l:[[name,9,1],[pct,9,1]],lh:[12,11]}
+  ].filter(Boolean);
+  for(const o of opts){const pad=o.l[0][1]>=13?10:o.l[0][1]>=11?6:5;if(Math.max(...o.l.map(x=>tw(x[0],x[1],x[2])))+pad*2<=w-4&&o.lh.reduce((a,b)=>a+b,0)+pad<=h-4)return {o,pad}}
+  return null}
+function treemapHTML(g){
+  const W=Math.max(260,Math.min(window.innerWidth||390,500)-56), H=Math.round(W*0.76), gp=2;
+  const items=g.map(o=>({k:o.k,n:SEC_SHORT[o.k]||o.k,v:o.m/T*100,r:o.r})).filter(x=>x.v>0);
+  let n=0; const outside=[];
+  const tiles=squarify(items,0,0,W,H).map(({d,x,y,w,h})=>{
+    let t=`<rect x="${x+gp}" y="${y+gp}" width="${Math.max(0,w-2*gp)}" height="${Math.max(0,h-2*gp)}" rx="7" fill="${tmCol(d.r)}"/>`;
+    const L=tmLayout(d.n,d.v.toFixed(1)+"%",pc(d.r,1),w,h);
+    if(L){let yy=y+L.pad/2+2;L.o.l.forEach((l,i)=>{yy+=L.o.lh[i];t+=`<text x="${x+L.pad}" y="${yy-3}" style="font-size:${l[1]}px;font-weight:${l[2]?700:400};fill:${tmInk(d.r)}">${esc(l[0])}</text>`})}
+    else{n++;outside.push([n,d]);t+=`<circle cx="${x+w/2}" cy="${y+h/2}" r="9" fill="#fff" fill-opacity=".85"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#2c2c2a">${n}</text>`}
+    return t}).join("");
+  const sw=c=>`<i style="width:16px;height:8px;border-radius:2px;background:${c}"></i>`;
+  return `<div class="group pad" style="padding:12px">
+    <div class="desc" style="margin:0 2px 10px">Box size = share of the portfolio. Color = return (darker = bigger gain or loss).</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;font-family:inherit">${tiles}</svg>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--label2);margin-top:8px"><span>Loss</span><span style="display:flex;gap:2px">${[...TM_DN].reverse().map(sw).join("")}<i style="width:6px"></i>${TM_UP.map(sw).join("")}</span><span>Gain</span></div>
+    ${outside.length?`<div style="margin-top:8px">${outside.map(([k,d])=>`<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 2px;border-top:.5px solid var(--sep)"><span style="display:flex;align-items:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;font-size:11px;font-weight:700;margin-right:8px;background:${tmCol(d.r)};color:${tmInk(d.r)}">${k}</span>${esc(d.k)}</span><span><span class="${cl(d.r)}" style="font-size:12px;margin-right:10px">${pc(d.r)}</span><b class="sb">${d.v.toFixed(2)}%</b></span></div>`).join("")}</div>`:""}
+  </div>`;
+}
+let tmRW=window.innerWidth;
+window.addEventListener("resize",()=>{if(Math.abs(window.innerWidth-tmRW)>20&&DATA.length){tmRW=window.innerWidth;try{renderSectors()}catch(e){}}});
+
 function renderSectors(){
   const g=group("sec"), max=g[0].m, best=[...g].sort((a,b)=>b.r-a.r)[0], worst=[...g].sort((a,b)=>a.r-b.r)[0];
-  $("v-sec").innerHTML=`<div class="group">
+  $("v-sec").innerHTML=treemapHTML(g)+`<div class="group">
     <div class="desc cell-desc">${g.length} sectors. ${esc(g[0].k)} is the largest at ${(g[0].m/T*100).toFixed(2)}%. Best: ${esc(best.k)} (${pc(best.r)}); worst: ${esc(worst.k)} (${pc(worst.r)}).</div>
   ${g.map(o=>`<div class="cell" style="display:block">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span>${esc(o.k)}</span><span class="sb">${(o.m/T*100).toFixed(2)}%</span></div>
