@@ -147,7 +147,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.5</div>
+  <div class="foot">Holdings 2027 · v4.6</div>
 </div>
 </div>
 
@@ -189,7 +189,7 @@ let DATA=[],T=0,I=0,P=0,ASOF="",INC=[],NET=null;
 const incOf=f=>sum(INC.filter(f),x=>x.amt);
 const divOf=t=>incOf(x=>x.type=="DIVIDEND"&&x.src.toUpperCase()==t.toUpperCase());
 const W=x=>x.m/T*100;
-function group(key){const g={};DATA.forEach(x=>{(g[x[key]]??={k:x[key],m:0,i:0,list:[]});g[x[key]].m+=x.m;g[x[key]].i+=x.i;g[x[key]].list.push(x)});return Object.values(g).map(o=>({...o,p:o.m-o.i,r:(o.m/o.i-1)*100})).sort((a,b)=>b.m-a.m)}
+function group(key){const g={};DATA.forEach(x=>{if(!g[x[key]])g[x[key]]={k:x[key],m:0,i:0,list:[]};g[x[key]].m+=x.m;g[x[key]].i+=x.i;g[x[key]].list.push(x)});return Object.values(g).map(o=>({...o,p:o.m-o.i,r:(o.m/o.i-1)*100})).sort((a,b)=>b.m-a.m)}
 
 function load(json){
   DATA=json.rows.filter(x=>x.i>0).map(x=>{
