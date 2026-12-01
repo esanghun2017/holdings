@@ -45,6 +45,7 @@ nav{z-index:10}
 .icb:active{opacity:.4}
 .icb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 h1{font-family:inherit;font-size:30px;font-weight:700;letter-spacing:-.3px;line-height:36px}
+h1 .age{font-size:15px;font-weight:500;color:var(--label2);letter-spacing:0;margin-left:10px;white-space:nowrap}
 .sub{color:var(--label2);font-size:13px;margin:2px 0 18px}
 .group{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:22px}
 .pad{padding:14px 16px}
@@ -149,7 +150,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.16</div>
+  <div class="foot">Holdings 2027 · v4.17</div>
 </div>
 </div>
 
@@ -513,9 +514,13 @@ $("hide").onclick=()=>{HIDE=!HIDE;LS.set("h27.hide",HIDE?"1":"0");setEye();rende
 setEye();
 
 /* tabs + swipe */
+const START=new Date(2026,8,11);
+function portAge(){const t=new Date();t.setHours(0,0,0,0);let m=(t.getFullYear()-START.getFullYear())*12+t.getMonth()-START.getMonth();const add=k=>{const d=new Date(START.getFullYear(),START.getMonth()+k,1);d.setDate(Math.min(START.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d};if(add(m)>t)m--;const d=Math.round((t-add(m))/864e5);const pl=(n,w)=>n+" "+w+(n==1?"":"s");return m>0?pl(m,"month")+(d?" "+pl(d,"day"):""):pl(d,"day")}
+document.addEventListener("visibilitychange",()=>{const a=document.querySelector("#title .age");if(!document.hidden&&a)a.textContent=portAge()});
 const VIEWS=["sum","stk","acc","sec","inc"], NAMES={sum:"2027 Portfolio",stk:"Holdings",acc:"Accounts",sec:"Sectors",inc:"Income",setup:"Settings"};
 let cur="sum";
-function show(v){cur=v;["setup",...VIEWS].forEach(k=>$("v-"+k).classList.toggle("on",k==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));$("title").textContent=NAMES[v];$("nav").style.display=v=="setup"?"none":"flex";$("hide").style.visibility=v=="setup"?"hidden":"visible";$("scroller").scrollTop=0}
+function setTitle(v){$("title").textContent=NAMES[v];if(v=="sum"){const a=document.createElement("span");a.className="age";a.textContent=portAge();$("title").appendChild(a)}}
+function show(v){cur=v;["setup",...VIEWS].forEach(k=>$("v-"+k).classList.toggle("on",k==v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));setTitle(v);$("nav").style.display=v=="setup"?"none":"flex";$("hide").style.visibility=v=="setup"?"hidden":"visible";$("scroller").scrollTop=0}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 let sx=0,sy=0;
 document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -592,6 +597,7 @@ $("save").onclick=async()=>{
     pull=0;paint(0);requestAnimationFrame(()=>{spin.style.transition=""})},{passive:true});
 })();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&DATA.length)refresh()});
+if(cur=="sum")setTitle("sum");
 refresh();
 </script>
 </body>
