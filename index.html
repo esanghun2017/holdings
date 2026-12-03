@@ -150,7 +150,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.21 · Dec 2, 2026</div>
+  <div class="foot">Holdings 2027 · v4.22 · Dec 2, 2026</div>
 </div>
 </div>
 
@@ -269,7 +269,7 @@ function allocHTML(){
   const gmList=DATA.filter(x=>METALS.has(x.t)), gm=sum(gmList,x=>x.m), phys=NET.gold||0;
   const stocks=T-fb-gm, gold=phys+gm, crypto=(NET.crypto||0)+fb;
   const cash=Math.max(0,NET.assets-phys-(NET.crypto||0)-T), A=stocks+gold+cash+crypto;
-  const rows=[["Stocks","excl. FBTC"+(gmList.length?", "+gmList.map(x=>x.t).join(", "):""),stocks,"var(--blue)"],["Gold & Silver",`physical ${fm(phys)} · miners${gmList.length?" ("+gmList.map(x=>x.t).join(", ")+")":""} ${fm(gm)}`,gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins + FBTC",crypto,"var(--indigo)"]];
+  const rows=[["Stocks","excl. FBTC"+(gmList.length?", "+gmList.map(x=>x.t).join(", "):""),stocks,"var(--blue)"],["Gold & Silver",`physical ${fm(phys)} · materials${gmList.length?" ("+gmList.map(x=>x.t).join(", ")+")":""} ${fm(gm)}`,gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins + FBTC",crypto,"var(--indigo)"]];
   const top=[...rows].sort((a,b)=>b[2]-a[2]);
   return `
   <div class="hdr">Asset Allocation</div>
