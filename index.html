@@ -165,6 +165,7 @@ nav button.on svg{stroke-width:2}
 <script>
 /* No portfolio numbers live in this file. They are fetched from your private Apps Script with your key. */
 const CA = new Set(["AEM","ATRL","CNQ","CNR","ENB","FBTC","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
+const METALS = new Set(["WPM","AEM","FNV"]); /* gold & silver miners/streamers count as Gold & Silver, not stocks (Dec 2, 2026) */
 const NICE = {AMZN:"Amazon.com",AEM:"Agnico Eagle Mines",ATRL:"AtkinsRéalis",CNQ:"Canadian Natural Resources",CNR:"Canadian National Railway",COST:"Costco Wholesale",ENB:"Enbridge",FBTC:"Fidelity Bitcoin ETF",GOOGL:"Alphabet",JNJ:"Johnson & Johnson",JPM:"JPMorgan Chase",LIN:"Linde",LLY:"Eli Lilly",MSFT:"Microsoft",NVDA:"NVIDIA",RY:"Royal Bank of Canada",TRI:"Thomson Reuters",V:"Visa",WPM:"Wheaton Precious Metals",TSLA:"Tesla"};
 const TECH = new Set(["Information Technology","Communication Services"]);
 const YEAR=2027;
@@ -196,7 +197,7 @@ function group(key){const g={};DATA.forEach(x=>{if(!g[x[key]])g[x[key]]={k:x[key
 
 function load(json){
   DATA=json.rows.filter(x=>x.i>0).map(x=>{
-    let sec=title(x.sec); if(/^crypto/i.test(x.sec)) sec="Crypto";
+    let sec=title(x.sec); if(/^crypto/i.test(x.sec)) sec="Crypto"; if(METALS.has(String(x.t))) sec="Gold & Silver";
     return {t:String(x.t),n:NICE[x.t]||title(x.n),s:Number(x.s)||0,m:x.m,i:x.i,a:String(x.a||""),sec,c:CA.has(x.t)?"CA":"US",p:x.m-x.i,r:(x.m/x.i-1)*100};
   });
   T=sum(DATA,x=>x.m); I=sum(DATA,x=>x.i); P=T-I;
@@ -265,9 +266,10 @@ function allocHTML(){
   <div class="hdr">Asset Allocation</div>
   <div class="group"><div class="desc cell-desc">Not available: this Apps Script link doesn't send the 2027 NET ASSETS numbers. Tap the gear and use the newest link (it ends in …AaAdMig/exec).</div></div>`;
   const fb=sum(DATA.filter(x=>x.t=="FBTC"),x=>x.m);
-  const stocks=T-fb, gold=NET.gold||0, crypto=(NET.crypto||0)+fb;
-  const cash=Math.max(0,NET.assets-gold-(NET.crypto||0)-T), A=stocks+gold+cash+crypto;
-  const rows=[["Stocks","excl. FBTC",stocks,"var(--blue)"],["Gold & Silver","",gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins + FBTC",crypto,"var(--indigo)"]];
+  const gmList=DATA.filter(x=>METALS.has(x.t)), gm=sum(gmList,x=>x.m), phys=NET.gold||0;
+  const stocks=T-fb-gm, gold=phys+gm, crypto=(NET.crypto||0)+fb;
+  const cash=Math.max(0,NET.assets-phys-(NET.crypto||0)-T), A=stocks+gold+cash+crypto;
+  const rows=[["Stocks","excl. FBTC"+(gmList.length?", "+gmList.map(x=>x.t).join(", "):""),stocks,"var(--blue)"],["Gold & Silver",`physical ${fm(phys)} · miners${gmList.length?" ("+gmList.map(x=>x.t).join(", ")+")":""} ${fm(gm)}`,gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins + FBTC",crypto,"var(--indigo)"]];
   const top=[...rows].sort((a,b)=>b[2]-a[2]);
   return `
   <div class="hdr">Asset Allocation</div>
