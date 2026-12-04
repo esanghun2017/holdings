@@ -117,6 +117,13 @@ nav button.on svg{stroke-width:2}
 .tag.neg{background:rgba(255,59,48,.14);color:var(--red)}
 .tag.ok{background:rgba(52,199,89,.16);color:var(--green)}
 .mhdr{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 6px;background:var(--fill2);font-size:13px;color:var(--label2);text-transform:uppercase}
+.ix-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.ix-vs{text-align:right;font-size:13px;color:var(--label2)}
+.ix-vs b{display:block;font-size:20px;font-weight:600;color:var(--label)}
+.ix-chart{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.ix-chart text{font-family:inherit;font-size:10px;fill:var(--label2)}
+.ix-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--label2);margin-top:8px}
+.ix-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
 .mhdr b{color:var(--label);font-weight:600;text-transform:none}
 .foot{text-align:center;color:var(--label3);font-size:11px;margin-top:8px}
 </style>
@@ -150,7 +157,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.23 · Dec 2, 2026</div>
+  <div class="foot">Holdings 2027 · v4.24 · Dec 3, 2026</div>
 </div>
 </div>
 
@@ -188,7 +195,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const title=s=>String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase());
 const CHEV=`<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>`;
 
-let DATA=[],T=0,I=0,P=0,ASOF="",INC=[],NET=null;
+let DATA=[],T=0,I=0,P=0,ASOF="",INC=[],NET=null,IDX=null;
 const incOf=f=>sum(INC.filter(f),x=>x.amt);
 const divOf=t=>incOf(x=>x.type=="DIVIDEND"&&x.src.toUpperCase()==t.toUpperCase());
 const W=x=>x.m/T*100;
@@ -200,6 +207,7 @@ function load(json){
     return {t:String(x.t),n:NICE[x.t]||title(x.n),s:Number(x.s)||0,m:x.m,i:x.i,a:String(x.a||""),sec,c:CA.has(x.t)?"CA":"US",p:x.m-x.i,r:(x.m/x.i-1)*100};
   });
   T=sum(DATA,x=>x.m); I=sum(DATA,x=>x.i); P=T-I;
+  IDX=json.index&&Array.isArray(json.index.hist)&&json.index.hist.length?json.index:null;
   NET=json.net&&isFinite(json.net.assets)&&json.net.assets>0?json.net:null;
   INC=(json.income||[]).map(x=>({...x,d:String(x.d||""),src:String(x.src||""),a:String(x.a||""),type:String(x.type||"").toUpperCase(),amt:Number(x.amt)||0})).filter(x=>String(x.d).startsWith(String(YEAR))).sort((a,b)=>b.d.localeCompare(a.d));
   const d=new Date(json.asOf);
@@ -212,6 +220,55 @@ function renderAll(){
   const bad=[];
   [["Home",renderSummary],["Holdings",renderStocks],["Accounts",renderAccounts],["Sectors",renderSectors],["Income",renderIncome]].forEach(([n,f])=>{try{f()}catch(e){bad.push(n);console.error(n,e)}});
   if(bad.length) $("asof").textContent=ASOF+" · display problem on "+bad.join(", ");
+}
+
+/* My Index vs S&P 500 — index points only, no dollar amounts */
+function ixPoints(){
+  const num=v=>typeof v=="number"&&isFinite(v)?v:null;
+  const pts=IDX.hist.map(h=>({d:String(h.d).slice(0,10),me:num(h.me),sp:num(h.sp),tsx:num(h.tsx)})).filter(h=>h.me!=null);
+  const n=IDX.now||{}, now={me:num(n.me),sp:num(n.sp),tsx:num(n.tsx)};
+  if(now.me!=null){
+    const t=new Date(), today=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+    const last=pts[pts.length-1];
+    if(last&&last.d>=today) Object.assign(last,{me:now.me,sp:now.sp??last.sp,tsx:now.tsx??last.tsx,live:true});
+    else pts.push({d:today,...now,live:true});
+  }
+  return pts;
+}
+function ixChart(pts){
+  const Wd=340,H=150,L=30,Rr=6,Tp=8,B=20, keys=[["me","var(--blue)",2.4],["sp","var(--label2)",1.6],["tsx","var(--orange)",1.4]];
+  const vals=pts.flatMap(p=>keys.map(k=>p[k[0]]).filter(v=>v!=null));
+  let lo=Math.min(100,...vals), hi=Math.max(100,...vals); const pad=Math.max((hi-lo)*.15,.5); lo-=pad; hi+=pad;
+  const x=i=>L+(pts.length<2?(Wd-L-Rr)/2:i*(Wd-L-Rr)/(pts.length-1)), y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  const step=(hi-lo)>8?Math.ceil((hi-lo)/4):(hi-lo)>3?1:.5, ticks=[];
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ticks.push(+v.toFixed(2));
+  let g=ticks.map(v=>`<line x1="${L}" x2="${Wd-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="${v==100?"var(--label3)":"var(--fill)"}" stroke-width="${v==100?1:.8}" ${v==100?'stroke-dasharray="3 3"':""}/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${step<1?v.toFixed(1):v}</text>`).join("");
+  const lab=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const li=[0,pts.length-1]; if(pts.length>6)li.splice(1,0,Math.round((pts.length-1)/2));
+  g+=[...new Set(li)].map(i=>`<text x="${x(i)}" y="${H-4}" text-anchor="${pts.length<2?"middle":i==0?"start":i==pts.length-1?"end":"middle"}">${pts[i].live&&i==pts.length-1?"Now":lab(pts[i].d)}</text>`).join("");
+  [...keys].reverse().forEach(([k,c,w])=>{const seg=pts.map((p,i)=>p[k]==null?null:[x(i),y(p[k])]).filter(Boolean);if(!seg.length)return;
+    if(seg.length>1)g+=`<polyline points="${seg.map(q=>q.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const e=seg[seg.length-1];g+=`<circle cx="${e[0]}" cy="${e[1]}" r="${k=="me"?3.5:2.5}" fill="${c}"/>`});
+  return `<svg class="ix-chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="My index vs S&P 500 chart">${g}</svg>`;
+}
+function indexHTML(){
+  if(!IDX) return `<div class="hdr">My Index vs S&amp;P 500</div><div class="callout" style="margin-top:0">Your index will show here once the Apps Script sends the INDEX tab.</div>`;
+  const pts=ixPoints(), c=pts[pts.length-1], first=pts[0];
+  const me=c.me, sp=c.sp, gap=sp!=null?me-sp:null;
+  const ixc=v=>v<100?"dn":v>100?"up":"";
+  const days=Math.round((new Date(c.d+"T12:00")-new Date(first.d+"T12:00"))/864e5);
+  const since=new Date(first.d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  const word=gap==null?"":Math.abs(gap)<.005?"level with":gap>0?"ahead of":"behind";
+  return `<div class="hdr">My Index vs S&amp;P 500</div>
+  <div class="group pad">
+    <div class="ix-top">
+      <div><div class="cap">My index</div><div class="hero ${ixc(me)}" style="margin-bottom:0">${me.toFixed(2)}</div><div class="chg ${cl(me-100)}">${pc(me-100)}</div></div>
+      ${sp!=null?`<div class="ix-vs">S&amp;P 500<b>${sp.toFixed(2)}</b><span class="${cl(sp-100)}">${pc(sp-100)}</span></div>`:""}
+    </div>
+    ${ixChart(pts)}
+    <div class="ix-leg"><span><i style="background:var(--blue)"></i>My index</span><span><i style="background:var(--label2)"></i>S&amp;P 500</span>${c.tsx!=null?`<span><i style="background:var(--orange)"></i>S&amp;P/TSX ${c.tsx.toFixed(2)}</span>`:""}</div>
+    <div class="desc">${gap!=null?`Your stocks are <b class="${cl(gap)}">${word=="level with"?word:Math.abs(gap).toFixed(2)+" pts "+word}</b> the S&amp;P 500`:`Your stocks are at ${me.toFixed(2)}`} since ${since} (= 100)${days>0?`, ${days} day${days==1?"":"s"} ago`:""}. New money and dividends don't move the index.</div>
+  </div>`;
 }
 
 function renderSummary(){
@@ -232,6 +289,7 @@ function renderSummary(){
     <div class="chg ${cl(P)}">${HIDE?"":fp(P)+" "}(${pc(P/I*100)})</div>
     <div class="desc">What all ${DATA.length} holdings are worth now — ${P>=0?"above":"below"} what you put in by ${pc(Math.abs(P/I*100)).replace("+","")}.</div>
   </div>
+  ${indexHTML()}
   <div class="tiles">
     <div class="tile"><span class="cap">Invested</span><b>${fm(I)}</b><div class="tdesc">Total money you put in</div></div>
     <div class="tile"><span class="cap">Holdings</span><b>${DATA.length}</b><div class="tdesc">${gain.length} up · ${loss.length} down</div></div>
