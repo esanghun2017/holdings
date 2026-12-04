@@ -157,7 +157,7 @@ nav button.on svg{stroke-width:2}
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.24 · Dec 3, 2026</div>
+  <div class="foot">Holdings 2027 · v4.25 · Dec 3, 2026</div>
 </div>
 </div>
 
@@ -225,7 +225,8 @@ function renderAll(){
 /* My Index vs S&P 500 — index points only, no dollar amounts */
 function ixPoints(){
   const num=v=>typeof v=="number"&&isFinite(v)?v:null;
-  const pts=IDX.hist.map(h=>({d:String(h.d).slice(0,10),me:num(h.me),sp:num(h.sp),tsx:num(h.tsx)})).filter(h=>h.me!=null);
+  const ymd=v=>{v=String(v).trim();if(/^\d{4,6}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return d.toISOString().slice(0,10)}return v.slice(0,10)};
+  const pts=IDX.hist.map(h=>({d:ymd(h.d),me:num(h.me),sp:num(h.sp),tsx:num(h.tsx)})).filter(h=>h.me!=null);
   const n=IDX.now||{}, now={me:num(n.me),sp:num(n.sp),tsx:num(n.tsx)};
   if(now.me!=null){
     const t=new Date(), today=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
