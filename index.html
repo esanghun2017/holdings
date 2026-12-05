@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Holdings">
@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+html,body{touch-action:pan-x pan-y}
+
 :root{
   --bg:#F2F2F7;--card:#FFFFFF;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);
   --label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
@@ -129,6 +131,13 @@ nav button.on svg{stroke-width:2}
 .mhdr b{color:var(--label);font-weight:600;text-transform:none}
 .foot{text-align:center;color:var(--label3);font-size:var(--t-cap);margin-top:8px}
 </style>
+<script>
+/* No pinch / double-tap zoom */
+(function(){var p=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+})();
+</script>
 </head>
 <body>
 <div id="ptr"><div class="spin"></div><span id="ptr-t">Pull to refresh</span></div>
@@ -259,14 +268,16 @@ function indexHTML(){
   const pts=ixPoints(), c=pts[pts.length-1], first=pts[0];
   const me=c.me, sp=c.sp, gap=sp!=null?me-sp:null;
   const ixc=v=>v<100?"dn":v>100?"up":"";
+  const ixn=v=>{const [w,d]=v.toFixed(2).split(".");return `${w}<span class="ct">.${d}</span>`};
+  const ixp=v=>{const [w,d]=Math.abs(v).toFixed(2).split(".");return `${v>0?"+":v<0?"−":""}${w}<span class="ct">.${d}%</span>`};
   const days=Math.round((new Date(c.d+"T12:00")-new Date(first.d+"T12:00"))/864e5);
   const since=new Date(first.d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
   const word=gap==null?"":Math.abs(gap)<.005?"level with":gap>0?"ahead of":"behind";
   return `<div class="hdr">My Index vs S&amp;P 500</div>
   <div class="group pad">
     <div class="ix-top">
-      <div><div class="cap">My index</div><div class="hero ${ixc(me)}" style="margin-bottom:0">${me.toFixed(2)}</div><div class="chg ${cl(me-100)}">${pc(me-100)}</div></div>
-      ${sp!=null?`<div class="ix-vs">S&amp;P 500<b>${sp.toFixed(2)}</b><span class="${cl(sp-100)}">${pc(sp-100)}</span></div>`:""}
+      <div><div class="cap">My index</div><div class="hero ${ixc(me)}" style="margin-bottom:0">${ixn(me)}</div><div class="chg ${cl(me-100)}">${ixp(me-100)}</div></div>
+      ${sp!=null?`<div class="ix-vs">S&amp;P 500<b>${ixn(sp)}</b><span class="${cl(sp-100)}">${ixp(sp-100)}</span></div>`:""}
     </div>
     ${ixChart(pts)}
     <div class="ix-leg"><span><i style="background:var(--blue)"></i>My index</span><span><i style="background:var(--label2)"></i>S&amp;P 500</span>${c.tsx!=null?`<span><i style="background:var(--orange)"></i>S&amp;P/TSX ${c.tsx.toFixed(2)}</span>`:""}</div>
