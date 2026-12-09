@@ -168,7 +168,7 @@ document.addEventListener("touchmove",function(e){if(e.touches.length>1||(e.scal
   <section class="view" id="v-sec"></section>
   <section class="view" id="v-inc"></section>
 
-  <div class="foot">Holdings 2027 · v4.26 · Dec 4, 2026</div>
+  <div class="foot">Holdings 2027 · v4.27 · Dec 9, 2026</div>
 </div>
 </div>
 
@@ -182,8 +182,8 @@ document.addEventListener("touchmove",function(e){if(e.touches.length>1||(e.scal
 
 <script>
 /* No portfolio numbers live in this file. They are fetched from your private Apps Script with your key. */
-const CA = new Set(["AEM","ATRL","CNQ","CNR","ENB","FBTC","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
-const NICE = {AMZN:"Amazon.com",AEM:"Agnico Eagle Mines",ATRL:"AtkinsRéalis",CNQ:"Canadian Natural Resources",CNR:"Canadian National Railway",COST:"Costco Wholesale",ENB:"Enbridge",FBTC:"Fidelity Bitcoin ETF",GOOGL:"Alphabet",JNJ:"Johnson & Johnson",JPM:"JPMorgan Chase",LIN:"Linde",LLY:"Eli Lilly",MSFT:"Microsoft",NVDA:"NVIDIA",RY:"Royal Bank of Canada",TRI:"Thomson Reuters",V:"Visa",WPM:"Wheaton Precious Metals",TSLA:"Tesla"};
+const CA = new Set(["AEM","ATRL","CNQ","CNR","ENB","RY","TRI","WPM","TD","BMO","BNS","CM","SU","CP","SHOP","BN","MFC","T","BCE","ATD","L","WCN","CSU","TOU","FNV","PHYS","CCO","NA","POW","SLF","IFC","FTS","EMA","H","AQN","GIB.A","DOL","MRU","CTC.A","QSR","NTR","TRP","PPL","IMO","CVE","XEQT","VFV","XIU","ZSP"]);
+const NICE = {AMZN:"Amazon.com",AEM:"Agnico Eagle Mines",ATRL:"AtkinsRéalis",CNQ:"Canadian Natural Resources",CNR:"Canadian National Railway",COST:"Costco Wholesale",ENB:"Enbridge",GOOGL:"Alphabet",JNJ:"Johnson & Johnson",JPM:"JPMorgan Chase",LIN:"Linde",LLY:"Eli Lilly",MSFT:"Microsoft",NVDA:"NVIDIA",RY:"Royal Bank of Canada",TRI:"Thomson Reuters",V:"Visa",WPM:"Wheaton Precious Metals",TSLA:"Tesla"};
 const TECH = new Set(["Information Technology","Communication Services"]);
 const YEAR=2027;
 const TYPES={DIVIDEND:["Dividend","var(--blue)"],INTEREST:["Interest","var(--teal)"],"CAPITAL GAIN":["Capital gain","var(--orange)"]};
@@ -327,7 +327,7 @@ function renderSummary(){
     <div class="desc cell-desc">${(us.m/T*100).toFixed(2)}% is in US stocks and ${(ca.m/T*100).toFixed(2)}% in Canadian. ${us.r>ca.r?"US":"Canadian"} holdings are doing better.</div>
     <div class="pad" style="padding-top:4px;padding-bottom:4px"><div class="split"><i style="width:${us.m/T*100}%;background:var(--blue)"></i><i style="width:${ca.m/T*100}%;background:var(--orange)"></i></div></div>
     <div class="cell"><div class="l"><span class="dot" style="background:var(--blue)"></span>United States<div class="t3" style="margin-left:17px">${us.list.length} holdings</div></div><div class="r"><div class="sb">${(us.m/T*100).toFixed(2)}%</div><div class="t3 ${cl(us.r)}">${pc(us.r)}</div></div></div>
-    <div class="cell"><div class="l"><span class="dot" style="background:var(--orange)"></span>Canada<div class="t3" style="margin-left:17px">${ca.list.length} holdings${ca.list.some(x=>x.t=="FBTC")?" · incl. FBTC":""}</div></div><div class="r"><div class="sb">${(ca.m/T*100).toFixed(2)}%</div><div class="t3 ${cl(ca.r)}">${pc(ca.r)}</div></div></div>
+    <div class="cell"><div class="l"><span class="dot" style="background:var(--orange)"></span>Canada<div class="t3" style="margin-left:17px">${ca.list.length} holdings</div></div><div class="r"><div class="sb">${(ca.m/T*100).toFixed(2)}%</div><div class="t3 ${cl(ca.r)}">${pc(ca.r)}</div></div></div>
   </div>`;
 }
 
@@ -336,10 +336,10 @@ function allocHTML(){
   if(!NET) return `
   <div class="hdr">Asset Allocation</div>
   <div class="group"><div class="desc cell-desc">Not available: this Apps Script link doesn't send the 2027 NET ASSETS numbers. Tap the gear and use the newest link (it ends in …AaAdMig/exec).</div></div>`;
-  const fb=sum(DATA.filter(x=>x.t=="FBTC"),x=>x.m);
+  const fb=0;
   const stocks=T-fb, gold=NET.gold||0, crypto=(NET.crypto||0)+fb;
   const cash=Math.max(0,NET.assets-gold-(NET.crypto||0)-T), A=stocks+gold+cash+crypto;
-  const rows=[["Stocks","excl. FBTC",stocks,"var(--blue)"],["Gold & Silver","",gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins + FBTC",crypto,"var(--indigo)"]];
+  const rows=[["Stocks","",stocks,"var(--blue)"],["Gold & Silver","",gold,"var(--orange)"],["Cash + GIC","",cash,"var(--green)"],["Crypto","coins",crypto,"var(--indigo)"]];
   const top=[...rows].sort((a,b)=>b[2]-a[2]);
   return `
   <div class="hdr">Asset Allocation</div>
